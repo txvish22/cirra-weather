@@ -37,3 +37,9 @@ dependencies {
     testImplementation 'androidx.compose.ui:ui-test-junit4'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
 }
+tasks.withType(Test).configureEach {
+    maxHeapSize = '2g'
+    def offlineJars = rootProject.file('.local/android')
+    if (offlineJars.exists()) systemProperty 'robolectric.dependency.dir', offlineJars.absolutePath
+    systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+}
