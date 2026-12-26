@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical"
+ android:background="@drawable/panel" android:gravity="center_vertical" android:id="@+id/widget" android:padding="16dp"
+ android:layout_width="match_parent" android:layout_height="match_parent">
+ <TextView android:id="@+id/place" android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:textSize="15sp" android:textColor="#ffffff" android:maxLines="1" android:ellipsize="end"/>
+ <TextView android:id="@+id/temp" android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:textSize="23sp" android:textColor="#ffffff" android:maxLines="1" android:ellipsize="end"/>
+ <TextView android:id="@+id/meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+  android:textSize="12sp" android:textColor="#ffffff" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
