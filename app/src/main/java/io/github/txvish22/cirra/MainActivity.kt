@@ -23,8 +23,8 @@ import kotlin.math.round
 
 class MainActivity:ComponentActivity() {
     private val model by viewModels<WeatherModel>()
-    override fun onCreate(state:Bundle?) {
-        super.onCreate(state)
+    override fun onCreate(savedInstanceState:Bundle?) {
+        super.onCreate(savedInstanceState)
         enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(0),androidx.activity.SystemBarStyle.dark(0))
         schedule(this)
         setContent {
@@ -53,6 +53,12 @@ class WeatherModel(val app:Application):AndroidViewModel(app) {
     private var ticker:Job?=null
     private var lastFix=0L
 
+    fun next() {
+        if(places.size<2) return
+        gps?.cancel()
+        locating=false
+        update(places.drop(1)+places.first())
+    }
     fun select(city:City) {
         if(!city.gps) { gps?.cancel(); locating=false }
         val keep=places.filterNot { it.id==city.id || it.gps && city.gps }
@@ -70,7 +76,8 @@ class WeatherModel(val app:Application):AndroidViewModel(app) {
         places=list
         store.saved=list
         old.filter { a->list.none { it.id==a.id } }.forEach(store::remove)
-        report=null
+        report=list.firstOrNull()?.let(store::cached)
+        if(old.firstOrNull()!=list.firstOrNull()) app.getSystemService(android.app.NotificationManager::class.java).cancel(42)
         refresh(false)
         widgets(app)
     }
@@ -123,7 +130,7 @@ class WeatherModel(val app:Application):AndroidViewModel(app) {
 fun allowed(c:Context,p:String)=ContextCompat.checkSelfPermission(c,p)==PackageManager.PERMISSION_GRANTED
 
 @SuppressLint("MissingPermission")
-private suspend fun currentFix(c:Context):Location? = withTimeoutOrNull(18000L) {
+internal suspend fun currentFix(c:Context):Location? = withTimeoutOrNull(18000L) {
     val manager=c.getSystemService(LocationManager::class.java)
     val sources=listOf("fused",LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
         .filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }

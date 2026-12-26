@@ -50,7 +50,7 @@ import androidx.compose.ui.semantics.*
                                 }
                                 Round(Icons.Default.Settings,"Settings") { m.panel="settings" }
                             }
-                            if(m.places.size>1) Row(Modifier.align(Alignment.CenterHorizontally).clickable { m.select(m.places[1]) }
+                            if(m.places.size>1) Row(Modifier.align(Alignment.CenterHorizontally).clickable { m.next() }
                                 .semantics { contentDescription="Switch to ${m.places[1].name}" }.padding(horizontal=26.dp,vertical=6.dp),
                                 horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                                 repeat(m.places.size.coerceAtMost(8)) { i-> Box(Modifier.size(if(i==0) 15.dp else 5.dp,5.dp)

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -85,7 +86,7 @@ private val dayName=DateTimeFormatter.ofPattern("EEE",Locale.ENGLISH)
                         Text("Precipitation radar",fontSize=18.sp,fontWeight=FontWeight.Medium)
                         Text("Explore the last two hours",color=soft,fontSize=13.sp)
                     }
-                    Icon(Icons.Default.KeyboardArrowRight,"Open radar")
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight,"Open radar")
                 }
             }
         }

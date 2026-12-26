@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.os.PowerManager
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -86,7 +87,7 @@ private fun DrawScope.paintSky(bitmap:ImageBitmap,screen:IntSize,offset:IntOffse
             if(!ValueAnimator.areAnimatorsEnabled() || power.isPowerSaveMode) return@repeatOnLifecycle
             var zero=0L
             var last=0L
-            while(isActive) withFrameNanos { now->
+            while(isActive) withInfiniteAnimationFrameNanos { now->
                 if(zero==0L) zero=now
                 if(s.code>=51 || now-last>=32000000L) {
                     seconds=(now-zero)/1e9f
