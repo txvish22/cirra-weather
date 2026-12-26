@@ -44,15 +44,16 @@ private val dayName=DateTimeFormatter.ofPattern("EEE",Locale.ENGLISH)
 }
 
 @Composable fun Forecast(city:City,r:Report,f:Boolean,error:String?,refresh:()->Unit,radar:()->Unit) {
-    val height=LocalConfiguration.current.screenHeightDp
-    val wide=LocalConfiguration.current.screenWidthDp>620
+    val height=LocalWindowInfo.current.containerSize.height/LocalDensity.current.density
+    val width=LocalWindowInfo.current.containerSize.width/LocalDensity.current.density
+    val wide=width>620
     val alerts=r.alerts.orEmpty().filter { it.expires>System.currentTimeMillis() }
     var warning by remember(r) { mutableStateOf<Alert?>(null) }
     warning?.let { a->
         AlertDialog(onDismissRequest={warning=null},title={ Text(a.title,maxLines=4,overflow=TextOverflow.Ellipsis) },
             text={ Text(a.detail,Modifier.verticalScroll(rememberScrollState())) },confirmButton={ TextButton(onClick={warning=null}) { Text("Close") } })
     }
-    val columns=if(wide) 3 else if(LocalConfiguration.current.screenWidthDp<340 || LocalDensity.current.fontScale>1.35f) 1 else 2
+    val columns=if(wide) 3 else if(width<340 || LocalDensity.current.fontScale>1.35f) 1 else 2
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=16.dp,end=16.dp,bottom=32.dp),
         horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)) {
         item {

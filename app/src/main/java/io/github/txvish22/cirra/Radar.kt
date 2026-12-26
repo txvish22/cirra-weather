@@ -125,7 +125,7 @@ private const val host="https://tilecache.rainviewer.com"
     }
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Text(city.name,Modifier.padding(bottom=12.dp),fontSize=20.sp)
-        Box(Modifier.fillMaxWidth().height((LocalConfiguration.current.screenHeightDp*.48f).coerceIn(235f,530f).dp)
+        Box(Modifier.fillMaxWidth().height((LocalWindowInfo.current.containerSize.height/LocalDensity.current.density*.48f).coerceIn(235f,530f).dp)
             .clip(RoundedCornerShape(26.dp)).background(Color(0xff17344c)).onSizeChanged { viewport=it }) {
             Canvas(Modifier.fillMaxSize().pointerInput(world) {
                 detectDragGestures { change,amount->

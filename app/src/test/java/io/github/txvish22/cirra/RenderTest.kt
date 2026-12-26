@@ -3,7 +3,7 @@ package io.github.txvish22.cirra
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.core.view.drawToBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.*
@@ -32,9 +32,9 @@ class RenderTest {
         rule.setContent { Cirra(model) }
         rule.onNodeWithText(name).assertIsDisplayed()
         rule.onNodeWithText("HOURLY FORECAST").assertExists()
-        val bitmap=rule.onRoot().captureToImage().asAndroidBitmap()
+        val bitmap=rule.runOnIdle { rule.activity.window.decorView.drawToBitmap() }
         val file=File("build/screens/$name.png")
-        file.parentFile.mkdirs()
+        file.parentFile?.mkdirs()
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
         rule.onNodeWithContentDescription("Settings").performClick()
         rule.onNodeWithText("°F  Fahrenheit").performClick()

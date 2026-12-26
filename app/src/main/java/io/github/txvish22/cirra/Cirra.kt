@@ -73,7 +73,7 @@ import androidx.compose.ui.semantics.*
                     }
                 }
                 AnimatedVisibility(m.panel!="",enter=fadeIn()+slideInVertically { it/12 },exit=fadeOut()) {
-                    Box(Modifier.fillMaxSize().background(Color(0xef07192d)).clickable(enabled=false){}.safeDrawingPadding(),contentAlignment=Alignment.TopCenter) {
+                    Box(Modifier.fillMaxSize().background(if(city==null) Color(0x8507192d) else Color(0xef07192d)).clickable(enabled=false){}.safeDrawingPadding(),contentAlignment=Alignment.TopCenter) {
                         Column(Modifier.widthIn(max=720.dp).fillMaxSize().padding(horizontal=20.dp)) {
                             Row(Modifier.fillMaxWidth().padding(vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
                                 Text(when(m.panel) { "settings"->"Settings"; "radar"->"Radar"; else->if(city==null)"Cirra" else "Locations" },

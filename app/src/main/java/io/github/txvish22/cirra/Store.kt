@@ -1,6 +1,7 @@
 package io.github.txvish22.cirra
 
 import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -15,6 +16,7 @@ fun <T> http(url:String, read:(java.io.InputStream)->T):T {
     return try {
         connection.connectTimeout=8000
         connection.readTimeout=10000
+        connection.useCaches=url.startsWith("https://tile.openstreetmap.org/") || url.startsWith("https://tilecache.rainviewer.com/")
         connection.setRequestProperty("User-Agent",AGENT)
         if(connection.responseCode !in 200..299) throw IOException("HTTP ${connection.responseCode}")
         connection.inputStream.use(read)
@@ -49,20 +51,20 @@ class Store(context:Context) {
     val prefs=context.getSharedPreferences("cirra",Context.MODE_PRIVATE)
     var saved:List<City>
         get()=runCatching { JSONArray(prefs.getString("places","[]")).objects().map(City::parse) }.getOrDefault(emptyList())
-        set(value) { prefs.edit().putString("places",JSONArray(value.map { it.json() }).toString()).apply() }
+        set(value) { prefs.edit { putString("places",JSONArray(value.map { it.json() }).toString()) } }
     var fahrenheit:Boolean
         get()=prefs.getBoolean("fahrenheit",false)
-        set(value) { prefs.edit().putBoolean("fahrenheit",value).apply() }
+        set(value) { prefs.edit { putBoolean("fahrenheit",value) } }
     var notify:Boolean
         get()=prefs.getBoolean("notify",false)
-        set(value) { prefs.edit().putBoolean("notify",value).apply() }
+        set(value) { prefs.edit { putBoolean("notify",value) } }
     fun cached(city:City) = runCatching { decode(JSONObject(prefs.getString(city.id,null)!!)) }.getOrNull()
-    fun remove(city:City) { prefs.edit().remove(city.id).apply() }
+    fun remove(city:City) { prefs.edit { remove(city.id) } }
     suspend fun refresh(city:City, fetch:(String)->JSONObject=::json) = withContext(Dispatchers.IO) {
         val data=retrieve(city,fetch)
         val report=decode(data)
         ensureActive()
-        if(saved.any { it.id==city.id }) prefs.edit().putString(city.id,data.toString()).apply()
+        if(saved.any { it.id==city.id }) prefs.edit { putString(city.id,data.toString()) }
         report
     }
 }

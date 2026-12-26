@@ -8,6 +8,7 @@ import android.content.*
 import android.os.Build
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
+import androidx.core.content.edit
 import androidx.work.*
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.TimeUnit
@@ -30,6 +31,9 @@ fun widgets(context:Context) {
     val manager=AppWidgetManager.getInstance(context) ?: return
     val ids=manager.getAppWidgetIds(ComponentName(context,ForecastWidget::class.java))
     if(ids.isEmpty()) return
+    manager.updateAppWidget(ids,widgetViews(context))
+}
+internal fun widgetViews(context:Context):RemoteViews {
     val store=Store(context)
     val city=store.saved.firstOrNull()
     val r=city?.let(store::cached)
@@ -41,7 +45,7 @@ fun widgets(context:Context) {
         "↑ ${it.today.max.temp(f)}   ↓ ${it.today.min.temp(f)}   ·   ${it.time.format(DateTimeFormatter.ofPattern("MMM d HH:mm"))}"
     } ?: "Choose a location")
     views.setOnClickPendingIntent(R.id.widget,openApp(context))
-    manager.updateAppWidget(ids,views)
+    return views
 }
 class WeatherWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params) {
     override suspend fun doWork():Result {
@@ -72,5 +76,5 @@ fun notifyWeather(c:Context,store:Store,city:City,r:Report) {
         .setOnlyAlertOnce(store.prefs.getString("last",null)==detail)
         .setContentIntent(openApp(c)).setAutoCancel(true).setTimeoutAfter(5400000).build()
     manager.notify(42,notification)
-    store.prefs.edit().putString("last",detail).apply()
+    store.prefs.edit { putString("last",detail) }
 }

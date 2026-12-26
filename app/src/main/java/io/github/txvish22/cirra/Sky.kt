@@ -3,6 +3,7 @@ package io.github.txvish22.cirra
 import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.core.graphics.scale as resize
 import android.os.PowerManager
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -27,13 +28,20 @@ import kotlin.math.*
 import kotlin.random.Random
 
 private data class Backdrop(val image:ImageBitmap,val size:IntSize)
-private val Frost=staticCompositionLocalOf<Backdrop?> { null }
+private val LocalFrost=staticCompositionLocalOf<Backdrop?> { null }
 internal data class Sky(val kind:Int,val code:Int,val day:Boolean)
 private fun DrawScope.paintSky(bitmap:ImageBitmap,screen:IntSize,offset:IntOffset) {
-    val width=max(screen.width,(screen.height*0.667f).roundToInt())
-    val height=max(screen.height,(screen.width*1.5f).roundToInt())
-    drawImage(bitmap,dstOffset=IntOffset((screen.width-width)/2-offset.x,(screen.height-height)/2-offset.y),
-        dstSize=IntSize(width,height),filterQuality=FilterQuality.Low)
+    // Keep the mountain silhouettes visible above the forecast, and carry
+    // the lake reflection down behind the scrolling panels.
+    val portrait=screen.height>screen.width
+    val horizon=(screen.height*(if(portrait) .544f else .83f)).roundToInt()
+    val width=max(screen.width,(horizon*.76f).roundToInt())
+    val water=(bitmap.height*.895f).roundToInt()
+    val x=(screen.width-width)/2-offset.x
+    drawImage(bitmap,srcSize=IntSize(bitmap.width,water),
+        dstOffset=IntOffset(x,-offset.y),dstSize=IntSize(width,horizon),filterQuality=FilterQuality.Low)
+    drawImage(bitmap,srcOffset=IntOffset(0,water),srcSize=IntSize(bitmap.width,bitmap.height-water),
+        dstOffset=IntOffset(x,horizon-offset.y),dstSize=IntSize(width,screen.height-horizon),filterQuality=FilterQuality.Low)
 }
 
 @Composable fun Landscape(report:Report?,content:@Composable ()->Unit) {
@@ -42,8 +50,8 @@ private fun DrawScope.paintSky(bitmap:ImageBitmap,screen:IntSize,offset:IntOffse
         val atlas=BitmapFactory.decodeResource(context.resources,R.drawable.horizon)
         List(4) { i->
             val scene=Bitmap.createBitmap(atlas,i%2*512+2,i/2*768+2,508,764)
-            val soft=Bitmap.createScaledBitmap(scene,84,126,true)
-            scene.asImageBitmap() to Bitmap.createScaledBitmap(soft,19,29,true).asImageBitmap()
+            val soft=scene.resize(84,126,true)
+            scene.asImageBitmap() to soft.resize(19,29,true).asImageBitmap()
         }
     }
     val sky=Sky(report?.sky ?: 1,report?.code ?: 1,report?.day ?: true)
@@ -53,15 +61,15 @@ private fun DrawScope.paintSky(bitmap:ImageBitmap,screen:IntSize,offset:IntOffse
             Canvas(Modifier.fillMaxSize()) {
                 paintSky(textures[scene.kind].first,IntSize(size.width.toInt(),size.height.toInt()),IntOffset.Zero)
                 if(!scene.day && scene.kind==3) drawRect(Color(0x75071433))
-                drawRect(Brush.verticalGradient(0f to Color(0x48061126),.45f to Color(0x25041223),.65f to Color(0x09061628),1f to Color(0x95061529)))
+                drawRect(Brush.verticalGradient(0f to Color(0x48061126),.32f to Color(0x65042136),.47f to Color(0x05061628),.63f to Color(0x67061529),1f to Color(0xcc061529)))
             }
             Atmosphere(scene)
         }
-        CompositionLocalProvider(Frost provides Backdrop(textures[sky.kind].second,screen)) { content() }
+        CompositionLocalProvider(LocalFrost provides Backdrop(textures[sky.kind].second,screen)) { content() }
     }
 }
 @Composable fun Glass(modifier:Modifier=Modifier, radius:Int=27, content:@Composable ColumnScope.()->Unit) {
-    val bg=Frost.current
+    val bg=LocalFrost.current
     val origin=remember { mutableStateOf(IntOffset.Zero) }
     val shape=RoundedCornerShape(radius.dp)
     Column(modifier.clip(shape).onGloballyPositioned { origin.value=it.positionInRoot().round() }
@@ -103,7 +111,7 @@ private fun DrawScope.paintSky(bitmap:ImageBitmap,screen:IntSize,offset:IntOffse
         val fog=s.code==45 || s.code==48
         val snow=s.code in 71..77 || s.code in 85..86
         if(s.kind==0 || s.kind==1) {
-            val center=Offset(w*(.78f+.034f*sin(t*.08f)),h*if(s.kind==1) .647f else .22f)
+            val center=Offset(w*(.78f+.034f*sin(t*.08f)),h*if(s.kind==1) .40f else .19f)
             val radius=w*(.36f+.02f*sin(t*.25f))
             drawCircle(Brush.radialGradient(listOf(Color(0x5effeabd),Color.Transparent),center,radius),radius,center)
         }
